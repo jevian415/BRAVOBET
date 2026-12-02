@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Aviator</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:12px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white;font-size:15px}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}.orange{background:#f97316}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:15px;border-radius:12px;margin:15px}
+.game{background:#000;height:220px;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+#mult{font-size:60px;font-weight:900;color:#facc15}
+#plane{font-size:70px;position:absolute;left:20px;bottom:20px;transition:all 0.1s}
+.betRow{display:flex;gap:10px;margin-top:12px}
+.betBox{flex:1;background:#0b0f1a;padding:12px;border-radius:12px;border:2px solid #374151}
+.betBox.active{border-color:#22c55e}
+.betBox.won{border-color:#facc15;background:#3b2f00}
+input{width:100%;padding:11px;border-radius:8px;border:none;margin:6px 0;font-size:16px;text-align:center}
+.quick{display:flex;gap:5px;margin:5px 0}
+.quick button{flex:1;padding:7px;font-size:12px}
+.winText{color:#22c55e;font-weight:bold;text-align:center;margin-top:5px}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span></div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html">Home</a>
+<a href="aviator.html" class="active">Aviator</a>
+<a href="sports.html">Sports</a>
+<a href="deposit.html">Deposit</a>
+<a href="withdraw.html">Withdraw</a>
+<a href="history.html">History</a>
+<a href="login.html">Login</a>
+<a href="admin.html">Admin</a>
+</div>
+
+<div class="card">
+<h3 style="text-align:center">✈️ AVIATOR - <span id="status">Waiting...</span></h3>
+<div class="game">
+<div id="plane">✈️</div>
+<div id="mult">1.00x</div>
+</div>
+<p style="text-align:center;margin-top:8px;font-size:13px;opacity:.7">Plane flies, multiplier goes up. Cash Out before it flies away!</p>
+
+<!-- BET 1 + BET 2 -->
+<div class="betRow">
+<div class="betBox" id="box1">
+<b>BET 1</b>
+<input type="number" id="stake1" value="100">
+<div class="quick">
+<button class="btn gray" onclick="setStake(1,50)">50</button>
+<button class="btn gray" onclick="setStake(1,100)">100</button>
+<button class="btn gray" onclick="setStake(1,200)">200</button>
+<button class="btn gray" onclick="setStake(1,500)">500</button>
+</div>
+<button class="btn green" id="betBtn1" style="width:100%" onclick="placeBet(1)">BET 1 - Ksh 100</button>
+<button class="btn yellow" id="cashBtn1" style="width:100%;display:none;margin-top:6px" onclick="cashOut(1)">CASH OUT 1</button>
+<div class="winText" id="win1"></div>
+</div>
+
+<div class="betBox" id="box2">
+<b>BET 2</b>
+<input type="number" id="stake2" value="100">
+<div class="quick">
+<button class="btn gray" onclick="setStake(2,50)">50</button>
+<button class="btn gray" onclick="setStake(2,100)">100</button>
+<button class="btn gray" onclick="setStake(2,200)">200</button>
+<button class="btn gray" onclick="setStake(2,500)">500</button>
+</div>
+<button class="btn green" id="betBtn2" style="width:100%" onclick="placeBet(2)">BET 2 - Ksh 100</button>
+<button class="btn yellow" id="cashBtn2" style="width:100%;display:none;margin-top:6px" onclick="cashOut(2)">CASH OUT 2</button>
+<div class="winText" id="win2"></div>
+</div>
+</div>
+
+</div>
+
+<script>
+let balance = parseInt(localStorage.getItem('bb_bal') || '1000');
+let history = JSON.parse(localStorage.getItem('bb_hist') || '[]');
+let mult = 1.00, flying = false, crashPoint = 2.00, interval = null;
+let bet1 = null, bet2 = null; // {stake, active}
+
+function save(){
+localStorage.setItem('bb_bal', balance);
+localStorage.setItem('bb_hist', JSON.stringify(history));
+document.getElementById('bal').innerText = balance.toLocaleString();
+}
+
+function setStake(n, v){
+document.getElementById('stake'+n).value = v;
+updateBetBtn(n);
+}
+function updateBetBtn(n){
+let s = document.getElementById('stake'+n).value || 0;
+document.getElementById('betBtn'+n).innerText = 'BET ' + n + ' - Ksh ' + s;
+}
+document.getElementById('stake1').addEventListener('input', ()=>updateBetBtn(1));
+document.getElementById('stake2').addEventListener('input', ()=>updateBetBtn(2));
+
+function placeBet(n){
+let stake = parseInt(document.getElementById('stake'+n).value);
+if(!stake || stake < 10){ alert('Min bet Ksh 10'); return; }
+if(stake > balance){ alert('Insufficient balance! Deposit first.'); return; }
+if(n===1 && bet1){ alert('Bet 1 already placed! Wait for round to end.'); return; }
+if(n===2 && bet2){ alert('Bet 2 already placed! Wait for round to end.'); return; }
+if(flying){ alert('Round already flying! Wait for next round.'); return; }
+
+balance -= stake;
+if(n===1) bet1 = {stake:stake, active:true};
+else bet2 = {stake:stake, active:true};
+
+document.getElementById('box'+n).classList.add('active');
+document.getElementById('betBtn'+n).style.display='none';
+document.getElementById('win'+n).innerText = 'Bet placed: Ksh ' + stake + ' - Waiting...';
+save();
+
+// Start round if both bets placed OR start after 1 sec
+if(!flying){
+document.getElementById('status').innerText = 'Starting...';
+setTimeout(startRound, 800);
+}
+}
+
+function startRound(){
+if(flying) return;
+flying = true;
+mult = 1.00;
+crashPoint = (Math.random()*8 + 1.2).toFixed(2); // 1.20x to 9.20x
+document.getElementById('status').innerText = 'FLYING...';
+document.getElementById('win1').innerText = bet1 ? 'Flying...' : '';
+document.getElementById('win2').innerText = bet2 ? 'Flying...' : '';
+if(bet1){ document.getElementById('cashBtn1').style.display='block'; }
+if(bet2){ document.getElementById('cashBtn2').style.display='block'; }
+
+interval = setInterval(()=>{
+mult += 0.05;
+document.getElementById('mult').innerText = mult.toFixed(2)+'x';
+document.getElementById('plane').style.left = (20 + mult*18) + 'px';
+document.getElementById('plane').style.bottom = (20 + mult*10) + 'px';
+// Update cash out buttons live
+if(bet1 && bet1.active) document.getElementById('cashBtn1').innerText = 'CASH OUT 1 - Ksh ' + Math.floor(bet1.stake*mult);
+if(bet2 && bet2.active) document.getElementById('cashBtn2').innerText = 'CASH OUT 2 - Ksh ' + Math.floor(bet2.stake*mult);
+
+if(mult >= crashPoint){
+crash();
+}
+}, 100);
+}
+
+function cashOut(n){
+if(!flying) return;
+let bet = n===1 ? bet1 : bet2;
+if(!bet || !bet.active) return;
+let win = Math.floor(bet.stake * mult);
+balance += win;
+bet.active = false;
+history.push({type:'Aviator Bet '+n, amt: win, res:'CASHED OUT @ '+mult.toFixed(2)+'x'});
+document.getElementById('win'+n).innerText = 'WON Ksh ' + win + ' @ ' + mult.toFixed(2) + 'x 🎉';
+document.getElementById('cashBtn'+n).style.display='none';
+document.getElementById('box'+n).classList.add('won');
+save();
+if((!bet1 || !bet1.active) && (!bet2 || !bet2.active)){
+document.getElementById('status').innerText = 'Both Cashed Out! 🎉';
+}
+}
+
+function crash(){
+clearInterval(interval);
+flying = false;
+document.getElementById('mult').innerText = 'CRASHED @ ' + crashPoint + 'x 💥';
+document.getElementById('mult').style.color = '#ef4444';
+document.getElementById('plane').innerText = '💥';
+document.getElementById('status').innerText = 'CRASHED!';
+if(bet1 && bet1.active){
+history.push({type:'Aviator Bet 1', amt: bet1.stake, res:'LOST @ '+crashPoint+'x'});
+document.getElementById('win1').innerText = 'LOST Ksh ' + bet1.stake + ' 😢';
+bet1.active = false;
+}
+if(bet2 && bet2.active){
+history.push({type:'Aviator Bet 2', amt: bet2.stake, res:'LOST @ '+crashPoint+'x'});
+document.getElementById('win2').innerText = 'LOST Ksh ' + bet2.stake + ' 😢';
+bet2.active = false;
+}
+save();
+setTimeout(resetRound, 3000);
+}
+
+function resetRound(){
+mult = 1.00;
+document.getElementById('mult').innerText = '1.00x';
+document.getElementById('mult').style.color = '#facc15';
+document.getElementById('plane').innerText = '✈️';
+document.getElementById('plane').style.left = '20px';
+document.getElementById('plane').style.bottom = '20px';
+document.getElementById('status').innerText = 'Waiting...';
+bet1 = null; bet2 = null;
+[1,2].forEach(n=>{
+document.getElementById('box'+n).classList.remove('active','won');
+document.getElementById('betBtn'+n).style.display='block';
+document.getElementById('cashBtn'+n).style.display='none';
+document.getElementById('win'+n).innerText='';
+updateBetBtn(n);
+});
+}
+save();
+updateBetBtn(1); updateBetBtn(2);
+</script>
+</body>
+</html>

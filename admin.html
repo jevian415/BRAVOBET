@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Admin</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}.purple{background:#7c3aed}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:15px;border-radius:12px;margin:15px}
+input{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#0b0f1a;padding:15px;border-radius:10px;text-align:center}
+.stat b{font-size:22px;color:#facc15}
+.row{background:#0b0f1a;padding:10px;border-radius:8px;margin-bottom:6px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span> 🎰</div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav

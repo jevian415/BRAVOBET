@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Win Big Today</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block;text-align:center;color:white}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}.purple{background:#7c3aed}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.hero{background:linear-gradient(90deg,#7c3aed,#db2777);padding:22px;text-align:center}
+.hero h1{font-size:30px}.hero p{opacity:.9;margin:8px 0}
+.card{background:#1f2937;padding:15px;border-radius:12px;margin:15px}
+.match{background:#0b0f1a;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.odds button{margin-left:5px}
+.footer{text-align:center;padding:15px;opacity:.6;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px}
+.grid a{padding:18px;border-radius:12px;text-align:center;font-weight:900;font-size:16px;text-decoration:none;color:white}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span> 🎰</div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html" class="active">🏠 Home</a>
+<a href="aviator.html">✈️ Aviator</a>
+<a href="sports.html">⚽ Sports</a>
+<a href="deposit.html">💰 Deposit</a>
+<a href="withdraw.html">💸 Withdraw</a>
+<a href="history.html">📜 History</a>
+<a href="login.html">👤 Login</a>
+<a href="admin.html">🛠️ Admin</a>
+</div>
+<div class="hero">
+<h1>WIN BIG TODAY! 💸</h1>
+<p>Welcome Bonus Ksh 1000 • M-Pesa Deposit • Instant Withdraw</p><br>
+<a href="aviator.html" class="btn yellow">▶ PLAY AVIATOR NOW</a>
+<a href="sports.html" class="btn green">⚽ BET ON FOOTBALL</a>
+</div>
+<div class="grid">
+<a href="aviator.html" class="purple">✈️ AVIATOR<br><small>Cash out before crash</small></a>
+<a href="sports.html" class="green">⚽ SPORTS<br><small>Bet on matches</small></a>
+<a href="deposit.html" class="yellow" style="color:black">💰 DEPOSIT<br><small>M-Pesa Paybill</small></a>
+<a href="withdraw.html" class="red">💸 WITHDRAW<br><small>2 mins to M-Pesa</small></a>
+</div>
+<div class="card"><h3>🔥 Today's Hot Matches</h3><div id="homeMatches"></div></div>
+<div class="card"><h3>🏆 Why BravoBet?</h3><p>✅ Fast M-Pesa Deposit<br>✅ Instant Withdraw<br>✅ 100% Bonus<br>✅ 24/7 WhatsApp Support</p></div>
+<script>
+let balance=parseInt(localStorage.getItem('bb_bal')||'1000');
+document.getElementById('bal').innerText=balance.toLocaleString();
+let matches=[
+{t1:'Gor Mahia',t2:'AFC Leopards',o1:2.10,o2:3.20,oX:3.00},
+{t1:'Arsenal',t2:'Man City',o1:2.80,o2:2.40,oX:3.10},
+{t1:'Real Madrid',t2:'Barcelona',o1:2.50,o2:2.70,oX:3.30},
+];
+let html='';
+matches.forEach(m=>{
+html+=`<div class="match"><div><b>${m.t1} vs ${m.t2}</b><br><small>Today 8:00 PM</small></div><div class="odds"><button class="btn gray">${m.o1}</button><button class="btn gray">${m.oX}</button><button class="btn gray">${m.o2}</button></div></div>`;
+});
+document.getElementById('homeMatches').innerHTML=html;
+</script>
+<div class="footer">BRAVOBET © 2026 | 18+ Play Responsibly</div>
+</body>
+</html>

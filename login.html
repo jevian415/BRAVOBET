@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Login / Signup</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:12px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white;width:100%;font-size:16px;margin-top:8px}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:20px;border-radius:12px;margin:15px}
+input{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0;font-size:16px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs button{flex:1}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span> 🎰</div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html">🏠 Home</a>
+<a href="aviator.html">✈️ Aviator</a>
+<a href="sports.html">⚽ Sports</a>
+<a href="deposit.html">💰 Deposit</a>
+<a href="withdraw.html">💸 Withdraw</a>
+<a href="history.html">📜 History</a>
+<a href="login.html" class="active">👤 Login</a>
+<a href="admin.html">🛠️ Admin</a>
+</div>
+
+<div class="card">
+<h2 id="title">👤 Login to BRAVOBET</h2>
+<div class="tabs">
+<button class="btn yellow" onclick="showLogin()">Login</button>
+<button class="btn gray" onclick="showSignup()">Create Account</button>
+</div>
+
+<div id="loginBox">
+<label>Phone Number</label>
+<input type="tel" id="loginPhone" placeholder="0712345678">
+<label>Password</label>
+<input type="password" id="loginPass" placeholder="Password">
+<button class="btn green" onclick="login()">LOGIN</button>
+</div>
+
+<div id="signupBox" style="display:none">
+<label>Full Name</label>
+<input type="text" id="suName" placeholder="John Bravo">
+<label>Phone Number</label>
+<input type="tel" id="suPhone" placeholder="0712345678">
+<label>Create Password</label>
+<input type="password" id="suPass" placeholder="Password">
+<button class="btn yellow" onclick="signup()">CREATE ACCOUNT + GET Ksh 100 BONUS</button>
+</div>
+
+<p id="msg" style="margin-top:12px;color:#22c55e;font-weight:bold"></p>
+<p style="margin-top:10px;font-size:13px;opacity:.7">Logged in as: <b id="who">Guest</b></p>
+</div>
+
+<script>
+let balance=parseInt(localStorage.getItem('bb_bal')||'1000');
+document.getElementById('bal').innerText=balance.toLocaleString();
+let user=localStorage.getItem('bb_user')||'Guest';
+document.getElementById('who').innerText=user;
+function showLogin(){document.getElementById('loginBox').style.display='block';document.getElementById('signupBox').style.display='none';document.getElementById('title').innerText='👤 Login to BRAVOBET';}
+function showSignup(){document.getElementById('loginBox').style.display='none';document.getElementById('signupBox').style.display='block';document.getElementById('title').innerText='✨ Create BRAVOBET Account';}
+function signup(){
+let name=document.getElementById('suName').value;
+let phone=document.getElementById('suPhone').value;
+let pass=document.getElementById('suPass').value;
+if(!name||!phone||!pass) return alert('Fill all fields');
+localStorage.setItem('bb_user',name+' ('+phone+')');
+localStorage.setItem('bb_pass',pass);
+localStorage.setItem('bb_phone',phone);
+balance+=100; localStorage.setItem('bb_bal',balance);
+document.getElementById('bal').innerText=balance.toLocaleString();
+document.getElementById('who').innerText=name;
+document.getElementById('msg').innerText='🎉 Account created! Ksh 100 bonus added!';
+alert('Welcome '+name+'! Ksh 100 bonus added.');
+}
+function login(){
+let phone=document.getElementById('loginPhone').value;
+let pass=document.getElementById('loginPass').value;
+let savedPhone=localStorage.getItem('bb_phone');
+let savedPass=localStorage.getItem('bb_pass');
+if(!savedPhone) return alert('No account yet. Please Create Account first.');
+if(phone===savedPhone && pass===savedPass){document.getElementById('msg').innerText='✅ Login successful!';alert('Welcome back!');}
+else alert('Wrong phone or password');
+}
+</script>
+</body>
+</html>

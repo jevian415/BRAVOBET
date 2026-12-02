@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Withdraw</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:12px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white;width:100%;font-size:16px}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:18px;border-radius:12px;margin:15px}
+input{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0;font-size:16px}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span> 🎰</div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html">🏠 Home</a>
+<a href="aviator.html">✈️ Aviator</a>
+<a href="sports.html">⚽ Sports</a>
+<a href="deposit.html">💰 Deposit</a>
+<a href="withdraw.html" class="active">💸 Withdraw</a>
+<a href="history.html">📜 History</a>
+<a href="login.html">👤 Login</a>
+<a href="admin.html">🛠️ Admin</a>
+</div>
+
+<div class="card">
+<h2>💸 Withdraw to M-Pesa</h2>
+<p>Available Balance: <b style="color:#22c55e">Ksh <span id="bal2">1000</span></b></p>
+<label>M-Pesa Phone Number</label>
+<input type="tel" id="phone" placeholder="e.g. 0712345678">
+<label>Amount to Withdraw</label>
+<input type="number" id="amt" placeholder="e.g. 500">
+<button class="btn red" onclick="withdraw()">💸 WITHDRAW NOW</button>
+<p style="margin-top:12px;font-size:13px;opacity:.7">Min Withdraw Ksh 50 • Max Ksh 50,000 per day • Money arrives in 2 mins.</p>
+</div>
+
+<div class="card">
+<h3>📋 Withdraw Rules</h3>
+<p>✅ You must have deposited before<br>✅ Phone must match your account<br>✅ Withdrawals are instant 24/7</p>
+</div>
+
+<script>
+let balance=parseInt(localStorage.getItem('bb_bal')||'1000');
+let history=JSON.parse(localStorage.getItem('bb_hist')||'[]');
+function save(){localStorage.setItem('bb_bal',balance);localStorage.setItem('bb_hist',JSON.stringify(history));document.getElementById('bal').innerText=balance.toLocaleString();document.getElementById('bal2').innerText=balance.toLocaleString();}
+function withdraw(){
+let amt=parseInt(document.getElementById('amt').value);
+let phone=document.getElementById('phone').value;
+if(!phone) return alert('Enter phone number');
+if(!amt||amt<50) return alert('Min withdraw Ksh 50');
+if(amt>balance) return alert('Insufficient balance!');
+balance-=amt;
+history.push({type:'Withdraw - '+phone,amt:amt,res:'SUCCESS - Sent to M-Pesa'});
+save();
+alert('✅ Withdraw Successful! Ksh '+amt+' sent to '+phone);
+document.getElementById('amt').value='';
+}
+save();
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Sports Betting</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:15px;border-radius:12px;margin:15px}
+.match{background:#0b0f1a;padding:12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.odds button{margin-left:5px}
+input{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span> 🎰</div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html">🏠 Home</a>
+<a href="aviator.html">✈️ Aviator</a>
+<a href="sports.html" class="active">⚽ Sports</a>
+<a href="deposit.html">💰 Deposit</a>
+<a href="withdraw.html">💸 Withdraw</a>
+<a href="history.html">📜 History</a>
+<a href="login.html">👤 Login</a>
+<a href="admin.html">🛠️ Admin</a>
+</div>
+
+<div class="card">
+<h3>⚽ Football - Today</h3>
+<p style="font-size:13px;opacity:.7;margin:5px 0">Click an odd to bet. 1 = Home Win, X = Draw, 2 = Away Win</p>
+<div id="sportsList"></div>
+</div>
+
+<div class="card">
+<h3>💡 How to Bet</h3>
+<p>1. Click any odd e.g. 2.10<br>2. Enter amount<br>3. If you win, money goes to your balance instantly!</p>
+</div>
+
+<script>
+let balance=parseInt(localStorage.getItem('bb_bal')||'1000');
+let history=JSON.parse(localStorage.getItem('bb_hist')||'[]');
+function save(){localStorage.setItem('bb_bal',balance);localStorage.setItem('bb_hist',JSON.stringify(history));document.getElementById('bal').innerText=balance.toLocaleString();}
+function placeBet(team,odd){
+let amt=prompt('How much to bet on '+team+' @ '+odd+' odds? (Balance: Ksh '+balance+')');
+amt=parseInt(amt); if(!amt||amt<10) return alert('Min bet Ksh 10');
+if(amt>balance) return alert('Insufficient balance! Deposit first.');
+balance-=amt;
+let win=Math.random()>0.5;
+if(win){let w=Math.floor(amt*odd);balance+=w;history.push({type:'Sports: '+team,amt:w,res:'WON @ '+odd});alert('🎉 YOU WON! Ksh '+w);}
+else{history.push({type:'Sports: '+team,amt:amt,res:'LOST'});alert('😢 Lost this bet. Try again!');}
+save();
+}
+let matches=[
+{t1:'Gor Mahia',t2:'AFC Leopards',o1:2.10,o2:3.20,oX:3.00},
+{t1:'Arsenal',t2:'Man City',o1:2.80,o2:2.40,oX:3.10},
+{t1:'Real Madrid',t2:'Barcelona',o1:2.50,o2:2.70,oX:3.30},
+{t1:'Kenya',t2:'Tanzania',o1:1.90,o2:4.00,oX:3.40},
+{t1:'Man United',t2:'Chelsea',o1:2.60,o2:2.60,oX:3.20},
+{t1:'Liverpool',t2:'Tottenham',o1:1.85,o2:4.20,oX:3.60},
+];
+let html='';
+matches.forEach(m=>{
+html+=`<div class="match"><div><b>${m.t1} vs ${m.t2}</b><br><small>Today 8:00 PM • 1X2</small></div><div class="odds"><button class="btn gray" onclick="placeBet('${m.t1}',${m.o1})">1 - ${m.o1}</button><button class="btn gray" onclick="placeBet('Draw ${m.t1} vs ${m.t2}',${m.oX})">X - ${m.oX}</button><button class="btn gray" onclick="placeBet('${m.t2}',${m.o2})">2 - ${m.o2}</button></div></div>`;
+});
+document.getElementById('sportsList').innerHTML=html;
+save();
+</script>
+</body>
+</html>

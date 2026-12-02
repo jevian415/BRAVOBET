@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - Deposit</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:12px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white;width:100%;font-size:16px}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.gray{background:#374151}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:18px;border-radius:12px;margin:15px}
+input{width:100%;padding:12px;border-radius:8px;border:none;margin:8px 0;font-size:16px}
+.paybox{background:#22c55e;color:white;padding:15px;border-radius:12px;text-align:center;margin:12px 0}
+.paybox b{font-size:22px}
+.quick{display:flex;gap:8px;margin:8px 0}
+.quick button{flex:1}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span></div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html">Home</a>
+<a href="aviator.html">Aviator</a>
+<a href="sports.html">Sports</a>
+<a href="deposit.html" class="active">Deposit</a>
+<a href="withdraw.html">Withdraw</a>
+<a href="history.html">History</a>
+<a href="login.html">Login</a>
+<a href="admin.html">Admin</a>
+</div>
+<div class="card">
+<h2>Deposit via M-Pesa</h2>
+<div class="paybox">Paybill Number<br><b>247247</b><br>Account: <b>BRAVOBET</b></div>
+<p>Click deposit - we will prompt you for your M-Pesa number like real STK Push!</p>
+<label>Amount to Deposit</label>
+<input type="number" id="amt" placeholder="500">
+<div class="quick">
+<button class="btn gray" onclick="setAmt(100)">100</button>
+<button class="btn gray" onclick="setAmt(200)">200</button>
+<button class="btn gray" onclick="setAmt(500)">500</button>
+<button class="btn gray" onclick="setAmt(1000)">1000</button>
+</div>
+<button class="btn green" onclick="deposit()">DEPOSIT NOW</button>
+<p id="status" style="margin-top:12px;font-weight:bold;color:#facc15"></p>
+</div>
+<script>
+let balance = parseInt(localStorage.getItem('bb_bal') || '1000');
+let history = JSON.parse(localStorage.getItem('bb_hist') || '[]');
+function save(){
+localStorage.setItem('bb_bal', balance);
+localStorage.setItem('bb_hist', JSON.stringify(history));
+document.getElementById('bal').innerText = balance.toLocaleString();
+}
+function setAmt(v){ document.getElementById('amt').value = v; }
+function deposit(){
+let amt = parseInt(document.getElementById('amt').value);
+if(!amt || amt < 10){ alert('Enter amount first! Min Ksh 10'); return; }
+
+// 1. PROMPT FOR NUMBER
+let phone = prompt('Enter your M-Pesa Phone Number to receive STK Push:\nExample: 0712345678');
+if(!phone){ alert('Deposit cancelled - No number entered'); return; }
+phone = phone.trim();
+if(phone.length < 10){ alert('Invalid number! Enter like 0712345678'); return; }
+
+// 2. SHOW STK PUSH SIMULATION
+document.getElementById('status').innerText = 'Sending STK Push to ' + phone + '... Check your phone and enter M-Pesa PIN...';
+alert('STK Push sent to ' + phone + '\n\nCheck your phone!\nEnter your M-Pesa PIN to complete Ksh ' + amt + ' deposit.');
+
+// 3. PROMPT FOR PIN (like real M-Pesa)
+let pin = prompt('Enter your M-Pesa PIN to confirm Ksh ' + amt + ' to BRAVOBET:');
+if(!pin){ document.getElementById('status').innerText = 'Deposit cancelled.'; alert('Deposit cancelled'); return; }
+
+// 4. SUCCESS
+document.getElementById('status').innerText = 'Payment Confirmed! Ksh ' + amt + ' added.';
+balance += amt;
+history.push({type:'Deposit - ' + phone, amt: amt, res:'SUCCESS - STK Push'});
+save();
+alert('SUCCESS! Ksh ' + amt + ' deposited from ' + phone + '\nNew Balance: Ksh ' + balance);
+document.getElementById('amt').value = '';
+}
+save();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAVOBET - History</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0b0f1a;color:white}
+.topbar{background:#111827;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:22px;font-weight:900;color:#facc15}.logo span{color:#22c55e}
+.balance{background:#1f2937;padding:8px 14px;border-radius:20px;font-weight:bold}.balance b{color:#22c55e}
+.btn{border:none;padding:10px 14px;border-radius:8px;font-weight:bold;cursor:pointer;color:white}
+.green{background:#22c55e}.yellow{background:#facc15;color:black}.red{background:#ef4444}.gray{background:#374151}
+.nav{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111827}
+.nav a{white-space:nowrap;color:white;text-decoration:none;padding:10px 14px;border-radius:8px;background:#374151;font-weight:bold;font-size:14px}
+.nav a.active{background:#facc15;color:black}
+.card{background:#1f2937;padding:15px;border-radius:12px;margin:15px}
+.row{background:#0b0f1a;padding:12px;border-radius:10px;margin-bottom:8px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="topbar">
+<div class="logo">BRAVO<span>BET</span> 🎰</div>
+<div class="balance">Balance: <b>Ksh <span id="bal">1000</span></b></div>
+</div>
+<div class="nav">
+<a href="index.html">🏠 Home</a>
+<a href="aviator.html">✈️ Aviator</a>
+<a href="sports.html">⚽ Sports</a>
+<a href="deposit.html">💰 Deposit</a>
+<a href="withdraw.html">💸 Withdraw</a>
+<a href="history.html" class="active">📜 History</a>
+<a href="login.html">👤 Login</a>
+<a href="admin.html">🛠️ Admin</a>
+</div>
+
+<div class="card">
+<h2>📜 My History</h2>
+<p style="font-size:13px;opacity:.7;margin:6px 0">All your bets, deposits and withdrawals appear here.</p>
+<div id="list"></div>
+<button class="btn red" style="margin-top:10px" onclick="clearHist()">🗑️ Clear History</button>
+</div>
+
+<script>
+let balance=parseInt(localStorage.getItem('bb_bal')||'1000');
+document.getElementById('bal').innerText=balance.toLocaleString();
+let history=JSON.parse(localStorage.getItem('bb_hist')||'[]');
+function render(){
+let el=document.getElementById('list');
+if(history.length===0){el.innerHTML='<p>No history yet. Place a bet or deposit!</p>';return;}
+let html='';
+for(let i=history.length-1;i>=0;i--){
+let h=history[i];
+html+=`<div class="row"><div><b>${h.type}</b><br><small>${h.res}</small></div><b style="color:#facc15">Ksh ${h.amt}</b></div>`;
+}
+el.innerHTML=html;
+}
+function clearHist(){if(confirm('Clear all history?')){history=[];localStorage.setItem('bb_hist',JSON.stringify(history));render();}}
+render();
+</script>
+</body>
+</html>
